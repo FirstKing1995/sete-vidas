@@ -62,7 +62,7 @@ addEventListener('blur', () => { soltar(); if (J.estado === 'vivo' || J.estado =
 const vidaAtual = () => 8 - J.vidas; // 1..7
 
 function iniciar() {
-  Object.assign(J, { vidas: 7, mortes: 0, dist: 0, ratos: 0, luzes: 0, pausado: false });
+  Object.assign(J, { vidas: 7, mortes: 0, dist: 0, ratos: 0, luzes: 0, pausado: false, continuou: false });
   nascer(new Mundo(VIVOS[0], 1), null);
 }
 
@@ -362,7 +362,8 @@ function desenharMundo(m, comGato, alphaGato) {
   if (comGato) {
     const F = m.fantasma;
     const pisca = gato.inv > 0 && J.estado !== 'travessia' && Math.floor(T * 12) % 2 === 0;
-    gato.desenhar(ctx, gato.x, gato.y, m.t, { fantasma: F, sentado: J.estado === 'titulo', contorno: m.B.contorno, aura: m.B.aura, auraA: m.B.auraA, alpha: (pisca ? 0.45 : F ? 0.94 : 1) * (alphaGato == null ? 1 : alphaGato) });
+    const ouro = !F && window.Recompensa && Recompensa.premium(); // versão completa: aura dourada
+    gato.desenhar(ctx, gato.x, gato.y, m.t, { fantasma: F, sentado: J.estado === 'titulo', contorno: m.B.contorno, aura: ouro ? '#ffc451' : m.B.aura, auraA: ouro ? 0.5 : m.B.auraA, alpha: (pisca ? 0.45 : F ? 0.94 : 1) * (alphaGato == null ? 1 : alphaGato) });
   }
   m.desenharParts(ctx, V);
   ctx.setTransform(V.S, 0, 0, V.S, 0, V.OY);
@@ -446,7 +447,8 @@ function barra(x, y, w, v, cor, rot) {
 function hud() {
   const m = J.mundo, B = m.B;
   const cor = B.hud;
-  for (let i = 0; i < 7; i++) cabecaGato(30 + i * 26, 32, i < J.vidas, cor);
+  const corVida = window.Recompensa && Recompensa.premium() ? '#f2c060' : cor;
+  for (let i = 0; i < 7; i++) cabecaGato(30 + i * 26, 32, i < J.vidas, corVida);
   if (!m.fantasma) {
     const baixa = J.fome < 25 && Math.floor(T * 4) % 2 === 0;
     barra(22, 70, 190, J.fome / 100, baixa ? '#ff6b4a' : B.janela, 'FOME');
@@ -517,7 +519,7 @@ function telaFim() {
   else texto(`Recorde: ${J.recorde.toLocaleString('pt-BR')} m`, V.VW / 2, 310, 14, rgba(cor, 0.7), 'center', 'Karla');
   if (J.timer > 1.2) {
     ctx.globalAlpha = 0.55 + Math.sin(T * 3) * 0.35;
-    texto('Pressione espaço ou toque para recomeçar do início', V.VW / 2, 370, 17, cor, 'center', 'Karla', 600);
+    texto('Pressione espaço ou toque na tela para recomeçar do início', V.VW / 2, 350, 17, cor, 'center', 'Karla', 600);
   }
   ctx.globalAlpha = 1;
 }
