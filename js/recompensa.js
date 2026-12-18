@@ -24,18 +24,22 @@
   var LOJA = 'https://jogos.obrasa.com.br/';
   var IMG = 'https://jogos.obrasa.com.br/assets/img/jogos/';
   var CASA_SEG = 15, DIA = 864e5;
-  // outros jogos do Brasa para o anúncio da casa (slug da imagem, nome, frase, endereço)
+  // outros jogos do Brasa para o anúncio da casa: [slug da imagem, nome, frase, endereço, vídeo, cor]
+  // os vídeos (15 s, 720x1280) e as capas ficam em jogos.obrasa.com.br/assets/anuncios/<vídeo>.mp4 e .jpg
+  var VID = 'https://jogos.obrasa.com.br/assets/anuncios/';
   var VITRINE = [
-    ['gods', 'Gods', 'Você é Deus de um povo inteiro, da fogueira às cidades.', 'https://gods.obrasa.com.br/'],
-    ['sina', 'FIRST', 'O primeiro homem, uma floresta que morde e uma vila para levantar.', 'https://first.obrasa.com.br/'],
-    ['carteado', 'Carteado', 'Mãos de pôquer, curingas e pontos que explodem.', 'https://carteado.obrasa.com.br/'],
-    ['ultima-conexao', 'Última Conexão', 'O celular de uma morta e seis suspeitos.', 'https://ultimaconexao.obrasa.com.br/'],
-    ['aura', 'Aura', 'Tabuleiro de luz e território.', 'https://aura.obrasa.com.br/'],
-    ['ouroboros', 'Protocolo Ouroboros', 'A cobrinha que atira a própria cauda.', 'https://ouroboros.obrasa.com.br/'],
-    ['subsolo', 'Subsolo', 'Cave fundo, junte gemas e suba no ranking.', 'https://subsolo.obrasa.com.br/'],
-    ['entre-nos', 'Entre Nós', 'Cartas de perguntas para jogar online com quem você gosta.', 'https://entrenos.obrasa.com.br/'],
-    ['cozinha-selvagem', 'Cozinha Selvagem', 'Uma cozinha maluca para até 10 amigos.', 'https://cozinha.obrasa.com.br/'],
-    ['fortuna', 'Fortuna', 'Role os dados, construa sua cidade e complete o álbum.', 'https://fortuna.obrasa.com.br/']
+    ['cozinha-selvagem', 'Cozinha Selvagem', 'Caos na cozinha com até 10 amigos.', 'https://cozinha.obrasa.com.br/', 'cozinha', '#ff8a2a'],
+    ['fortuna', 'Fortuna', 'Role os dados, abra cofres e construa sua cidade.', 'https://fortuna.obrasa.com.br/', 'fortuna', '#ffc83d'],
+    ['sete-vidas', 'Sete Vidas', 'Um gato preto, sete vidas e os telhados da cidade.', 'https://setevidas.obrasa.com.br/', 'setevidas', '#f2c14e'],
+    ['mutabeat', 'Mutabeat', 'Monte o som e veja as criaturas mutarem.', 'https://mutabeat.obrasa.com.br/', 'mutabeat', '#9dff5c'],
+    ['sina', 'FIRST', 'O primeiro homem, feito de brasa, numa floresta que morde.', 'https://first.obrasa.com.br/', 'first', '#ff6a1f'],
+    ['gods', 'Gods', 'Você é Deus de um povo inteiro, da fogueira às cidades.', 'https://gods.obrasa.com.br/', 'gods', '#ffd36b'],
+    ['carteado', 'Carteado', 'Mãos de pôquer, curingas e pontos que explodem.', 'https://carteado.obrasa.com.br/', 'carteado', '#ffcf4a'],
+    ['ultima-conexao', 'Última Conexão', 'O celular de uma morta e seis suspeitos.', 'https://ultimaconexao.obrasa.com.br/', '', '#7fd1ff'],
+    ['aura', 'Aura', 'Tabuleiro de luz e território.', 'https://aura.obrasa.com.br/', '', '#b98cff'],
+    ['ouroboros', 'Protocolo Ouroboros', 'A cobrinha que atira a própria cauda.', 'https://ouroboros.obrasa.com.br/', '', '#5cffb0'],
+    ['subsolo', 'Subsolo', 'Cave fundo, junte gemas e suba no ranking.', 'https://subsolo.obrasa.com.br/', '', '#e2a72e'],
+    ['entre-nos', 'Entre Nós', 'Cartas de perguntas para jogar online com quem você gosta.', 'https://entrenos.obrasa.com.br/', '', '#ff7aa8']
   ];
 
   var cfg = { jogo: 'jogo', nome: 'Este jogo', completo: '', preco: '' };
@@ -114,41 +118,78 @@
     if (document.getElementById('rc-estilo')) return;
     var st = document.createElement('style'); st.id = 'rc-estilo';
     st.textContent =
-      '.rc-veu{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;padding:16px;background:rgba(8,5,3,.94);color:#f0e6d2;font:15px/1.45 system-ui,sans-serif;text-align:center}' +
-      '.rc-caixa{width:min(440px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;align-items:stretch}' +
-      '.rc-topo{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#bba98c}' +
-      '.rc-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#1c140c}' +
-      '.rc-caixa h2{margin:0;font-size:1.35rem;color:#f4c55a}.rc-caixa p{margin:0;color:#d8cbb4}' +
-      '.rc-b{display:block;padding:12px 16px;border-radius:5px;font:700 15px system-ui,sans-serif;text-decoration:none;cursor:pointer;border:1px solid rgba(226,167,46,.5);background:none;color:#f4c55a}' +
-      '.rc-b.cheio{background:#e2a72e;border-color:#e2a72e;color:#1a1206}.rc-b[disabled]{opacity:.45;cursor:default}' +
-      '.rc-barra{height:4px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}.rc-barra i{display:block;height:100%;width:0;background:#e2a72e}' +
-      '.rc-lado{display:flex;gap:8px}.rc-lado .rc-b{flex:1}';
+      '.rc-veu{position:fixed;inset:0;z-index:2147483600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;background:radial-gradient(ellipse at 50% 40%,rgba(30,20,12,.94),rgba(4,3,2,.98));color:#f0e6d2;font:15px/1.45 system-ui,sans-serif;text-align:center;animation:rc-entra .35s ease-out}' +
+      '@keyframes rc-entra{from{opacity:0}to{opacity:1}}' +
+      '.rc-palco{position:relative;flex:none;height:min(calc(100vh - 200px),calc(94vw * 16 / 9));aspect-ratio:9/16;max-width:100%;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 3px var(--rc-cor),0 24px 70px rgba(0,0,0,.7),0 0 90px color-mix(in srgb,var(--rc-cor) 40%,transparent);animation:rc-sobe .45s cubic-bezier(.2,1.4,.4,1)}' +
+      '@keyframes rc-sobe{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}' +
+      '.rc-palco video,.rc-palco .rc-capa{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}' +
+      '.rc-capa{animation:rc-kb 15s linear both}@keyframes rc-kb{from{transform:scale(1.15)}to{transform:scale(1)}}' +
+      '.rc-topo{position:absolute;left:10px;right:10px;top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2}' +
+      '.rc-chip{padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);font:700 11px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff}' +
+      '.rc-som{border:0;cursor:pointer}' +
+      '.rc-anel{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 13px system-ui,sans-serif;color:#fff;background:conic-gradient(var(--rc-cor) calc(var(--p,0)*1%),rgba(255,255,255,.18) 0);position:relative}' +
+      '.rc-anel::before{content:"";position:absolute;inset:4px;border-radius:50%;background:rgba(0,0,0,.75)}.rc-anel span{position:relative}' +
+      '.rc-base{width:min(420px,94vw);display:flex;flex-direction:column;gap:8px}' +
+      '.rc-texto{display:none;text-align:left}.rc-veu.sem-video .rc-texto{display:block}.rc-veu.sem-video .rc-palco{height:auto;aspect-ratio:16/9;width:min(420px,94vw)}' +
+      '.rc-painel{display:none;flex-direction:column;gap:12px;width:min(360px,40vw);text-align:left}' +
+      '.rc-painel h2{margin:0;font:900 clamp(26px,3.4vw,42px)/1 system-ui,sans-serif;color:#fff}.rc-painel p{margin:0;color:#d8cbb4;font-size:16px}' +
+      '.rc-b{display:block;padding:13px 16px;border-radius:14px;font:800 16px system-ui,sans-serif;text-decoration:none;cursor:pointer;border:0;text-align:center}' +
+      '.rc-jogar{background:var(--rc-cor);color:#140c04;box-shadow:0 6px 0 rgba(0,0,0,.35),0 0 30px color-mix(in srgb,var(--rc-cor) 55%,transparent);animation:rc-pulsa 1.2s ease-in-out infinite}' +
+      '@keyframes rc-pulsa{50%{transform:scale(1.04)}}' +
+      '.rc-premio{background:#fff;color:#140c04}.rc-premio[disabled]{background:rgba(255,255,255,.16);color:rgba(255,255,255,.7);cursor:default}' +
+      '.rc-sair{background:none;color:rgba(255,255,255,.6);font-weight:600;font-size:13px;padding:4px}' +
+      '.rc-texto h2{margin:0;font:900 26px/1.05 system-ui,sans-serif;color:#fff}.rc-texto p{margin:0;color:#e6dccb;font-size:14px}' +
+      '@media (min-aspect-ratio:1/1) and (min-width:700px){.rc-veu{flex-direction:row;gap:28px}.rc-palco{height:min(92vh,calc(60vw * 16 / 9))}.rc-painel{display:flex}.rc-base{display:none}.rc-veu.sem-video .rc-palco{width:min(560px,50vw)}}';
     document.head.appendChild(st);
   }
   function viaCasa(o) {
     return new Promise(function (fim) {
       estilo(); pausar(true);
-      var outros = VITRINE.filter(function (v) { return v[1] !== cfg.nome; });
-      var mostraCompleto = cfg.completo && Math.random() < 0.4;
-      var v = outros[Math.floor(Math.random() * outros.length)];
-      var veu = document.createElement('div'); veu.className = 'rc-veu'; veu.setAttribute('role', 'dialog'); veu.setAttribute('aria-modal', 'true');
-      var corpo = mostraCompleto
-        ? '<h2>' + esc(cfg.nome) + ' completo</h2><p>Sem anúncios, com os prêmios na hora e bônus que só a versão completa tem' + (cfg.preco ? ', por ' + esc(cfg.preco) : '') + '.</p>' +
-          '<a class="rc-b" target="_blank" rel="noopener" href="' + esc(lojaCompleto()) + '">Ver a versão completa</a>'
-        : '<img class="rc-img" alt="" src="' + esc(IMG + v[0] + '/banner.webp') + '" onerror="this.remove()"><h2>' + esc(v[1]) + '</h2><p>' + esc(v[2]) + ' Grátis, no navegador.</p>' +
-          '<a class="rc-b" target="_blank" rel="noopener" href="' + esc(v[3]) + '">Abrir ' + esc(v[1]) + ' em outra aba</a>';
-      veu.innerHTML = '<div class="rc-caixa"><div class="rc-topo"><span>Anúncio do Brasa</span><span class="rc-t">' + CASA_SEG + ' s</span></div>' + corpo +
-        '<div class="rc-barra"><i></i></div><div class="rc-lado"><button class="rc-b" data-x>Desistir</button><button class="rc-b cheio" data-ok disabled>' + esc(o.botao || 'Pegar o prêmio') + '</button></div></div>';
+      var aqui = location.hostname;
+      var outros = VITRINE.filter(function (v) { return v[1] !== cfg.nome && v[3].indexOf(aqui) < 0; });
+      var comVideo = outros.filter(function (v) { return v[4]; });
+      var mostraCompleto = cfg.completo && Math.random() < 0.3;
+      // jogos com vídeo aparecem três vezes mais
+      var sorteio = outros.concat(comVideo, comVideo);
+      var v = sorteio[Math.floor(Math.random() * sorteio.length)];
+      var cor = mostraCompleto ? '#e2a72e' : v[5];
+      var titulo = mostraCompleto ? cfg.nome + ' completo' : v[1];
+      var frase = mostraCompleto ? 'Sem anúncios, com os prêmios na hora e bônus que só a versão completa tem' + (cfg.preco ? ', por ' + cfg.preco : '') + '.' : v[2] + ' Grátis, no navegador.';
+      var link = mostraCompleto ? lojaCompleto() : v[3];
+      var chama = mostraCompleto ? 'Ver a versão completa' : 'Jogar ' + v[1];
+      var proprio = VITRINE.filter(function (x) { return x[1] === cfg.nome || x[3].indexOf(aqui) >= 0; })[0];
+      if (mostraCompleto) { v = proprio || ['', '', '', '', '', '#e2a72e']; cor = v[5]; }
+      var midia = v[4]
+        ? '<img class="rc-capa" alt="" src="' + esc(VID + v[4] + '.jpg') + '"><video playsinline autoplay preload="auto" poster="' + esc(VID + v[4] + '.jpg') + '" src="' + esc(VID + v[4] + '.mp4') + '"></video>'
+        : '<img class="rc-capa" alt="" src="' + esc(IMG + v[0] + '/banner.webp') + '" onerror="this.style.opacity=0">';
+      var botoes = '<a class="rc-b rc-jogar" target="_blank" rel="noopener" href="' + esc(link) + '">' + esc(chama) + '</a>' +
+        '<button class="rc-b rc-premio" data-ok disabled>Aguarde ' + CASA_SEG + ' s</button><button class="rc-b rc-sair" data-x>Desistir do prêmio</button>';
+      var veu = document.createElement('div'); veu.className = 'rc-veu'; veu.setAttribute('role', 'dialog'); veu.setAttribute('aria-modal', 'true'); veu.setAttribute('aria-label', 'Anúncio do Brasa: ' + titulo);
+      veu.style.setProperty('--rc-cor', cor); if (!v[4]) veu.className += ' sem-video';
+      veu.innerHTML = '<div class="rc-palco">' + midia +
+        '<div class="rc-topo"><span class="rc-chip">Anúncio do Brasa</span><span style="display:flex;gap:6px;align-items:center"><button class="rc-chip rc-som" hidden>Ligar som</button><span class="rc-anel"><span>' + CASA_SEG + '</span></span></span></div>' +
+        '</div><div class="rc-base"><div class="rc-texto"><h2>' + esc(titulo) + '</h2><p>' + esc(frase) + '</p></div>' + botoes + '</div>' +
+        '<div class="rc-painel"><span class="rc-chip" style="align-self:flex-start">Anúncio do Brasa</span><h2>' + esc(titulo) + '</h2><p>' + esc(frase) + '</p>' + botoes + '</div>';
       document.body.appendChild(veu);
-      var t0 = Date.now(), ok = veu.querySelector('[data-ok]'), seg = veu.querySelector('.rc-t'), barra = veu.querySelector('.rc-barra i');
+      // o vídeo tenta tocar com som (veio de um toque); se o navegador não deixar, toca mudo e oferece o som
+      var vid = veu.querySelector('video'), somBt = veu.querySelector('.rc-som');
+      if (vid) {
+        vid.volume = 0.8;
+        vid.onerror = function () { vid.remove(); };
+        var p = vid.play();
+        if (p && p.catch) p.catch(function () { vid.muted = true; somBt.hidden = false; vid.play().catch(function () { vid.remove(); }); });
+        somBt.onclick = function () { vid.muted = false; somBt.hidden = true; vid.play().catch(function () {}); };
+      }
+      var t0 = Date.now(), oks = veu.querySelectorAll('[data-ok]'), anel = veu.querySelector('.rc-anel'), num = anel.querySelector('span');
       var tic = setInterval(function () {
-        var p = Math.min(1, (Date.now() - t0) / (CASA_SEG * 1000));
-        barra.style.width = (p * 100) + '%'; seg.textContent = Math.ceil(CASA_SEG * (1 - p)) + ' s';
-        if (p >= 1) { clearInterval(tic); ok.disabled = false; seg.textContent = 'pronto'; ok.focus(); }
+        var pr = Math.min(1, (Date.now() - t0) / (CASA_SEG * 1000)), falta = Math.ceil(CASA_SEG * (1 - pr));
+        anel.style.setProperty('--p', (pr * 100).toFixed(1)); num.textContent = falta;
+        oks.forEach(function (b) { b.textContent = pr >= 1 ? (o.botao || 'Pegar o prêmio') : 'Aguarde ' + falta + ' s'; b.disabled = pr < 1; });
+        if (pr >= 1) { clearInterval(tic); num.textContent = '✓'; }
       }, 200);
-      function fecha(r) { clearInterval(tic); veu.remove(); pausar(false); fim(r); }
-      ok.onclick = function () { if (!ok.disabled) fecha('ok'); };
-      veu.querySelector('[data-x]').onclick = function () { fecha('cancelou'); };
+      function fecha(r) { clearInterval(tic); if (vid) { try { vid.pause(); } catch (e) { /* nada */ } } veu.remove(); pausar(false); fim(r); }
+      oks.forEach(function (b) { b.onclick = function () { if (!b.disabled) fecha('ok'); }; });
+      veu.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = function () { fecha('cancelou'); }; });
     });
   }
   function lojaCompleto() { return LOJA + '#/jogo/' + encodeURIComponent(cfg.completo); }
